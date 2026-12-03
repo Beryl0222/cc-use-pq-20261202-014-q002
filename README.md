@@ -20,7 +20,10 @@
 
     node dist/src/cli.js analyze --profile profile.json --capture capture.json --block 64
     node dist/src/cli.js inspect --profile profile.json --capture capture.json --lane lane-1 --kind touch --frame 34
+    node dist/src/cli.js calibrate --pack calibration.json [--budget BYTES]
     node dist/src/cli.js archive --profile profile.json --capture capture.json --journal relay.json --run heat-1
     node dist/src/cli.js export --journal relay.json --run heat-1
+
+calibrate 的标定文件仍包含 capture、profiles 和 references，多套标定在同一份采集上一起分析。输出除原有的推荐、逐套标注误差和交接变化外，还包含 reuse 统计：标定准备、算子、通道响应、检测器和交接配对的“需求/实算/复用”三项计数，以及执行分块与内存预算。计数按内容而不是配置编号归属，因此编号相同但读数不同的两次运行不会互相复用；只改离台门槛、提前容差或某个通道的零点、有效区间、模板时，上游仍适用的结果会保留。reuse 的计数会随预算或标定顺序变化，推荐、标注误差和候选证据则不变。
 
 用 npm start 查看全部命令。档案文件累积同一目录下的运行记录，用运行编号读取历史报告。中断后的锁仅在持有进程已退出且档案仍可读时可用 recover 清理。

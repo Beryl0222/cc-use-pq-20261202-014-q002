@@ -1,5 +1,6 @@
-import { analyze, type Analysis, type Options } from './analysis.js';
+import { type Analysis, type Options } from './analysis.js';
 import { type Capture, type Profile, integer, record, reject } from './contracts.js';
+import { analyzeProfiles, type ReuseReport } from './group.js';
 import { checkReferences, changedExchanges, readReferences, type Quality } from './reference.js';
 
 interface Trial {
@@ -18,6 +19,7 @@ interface Sweep {
   originalProfile: string;
   selectedProfile: string;
   trials: Trial[];
+  reuse: ReuseReport;
   narrative: string;
 }
 
@@ -51,10 +53,12 @@ export function sweep(capture:Capture, profiles:Profile[], rawReferences:unknown
                       tolerance:number, options:Partial<Options>={}): Sweep {
   checkProfiles(profiles);
   integer(tolerance,'tolerance',0,1000);
-  const baseline=analyze(capture,profiles[0],options);
-  const refs=readReferences(rawReferences,baseline);
+  const grouped=analyzeProfiles(capture,profiles,options);
+  const analyses=grouped.analyses;
+  const refs=readReferences(rawReferences,analyses[0]);
+  const baseline=analyses[0];
   const trials=profiles.map((p,index)=>{
-    const analysis=index===0 ? baseline : analyze(capture,p,options);
+    const analysis=analyses[index];
     const quality=checkReferences(analysis,refs,tolerance);
     return {
       profile:p.id,
@@ -72,6 +76,7 @@ export function sweep(capture:Capture, profiles:Profile[], rawReferences:unknown
     originalProfile:profiles[0].id,
     selectedProfile:trials[0].profile,
     trials,
+    reuse:grouped.report,
     narrative:'依据同一采集和公开标注比较。推荐结果只适用于加入比较的窗口。',
   };
 }

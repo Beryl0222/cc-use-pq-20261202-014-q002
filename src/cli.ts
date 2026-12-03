@@ -16,7 +16,7 @@ const commands={
   inspect:'--profile FILE --capture FILE --lane ID --kind touch|launch --frame N',
   distribution:'--profile FILE --capture FILE --lane ID --kind touch|launch --start N --end N [--bins N]',
   assess:'--profile FILE --capture FILE --references FILE [--tolerance N]',
-  calibrate:'--pack FILE [--tolerance N]',
+  calibrate:'--pack FILE [--tolerance N --block SIZE --budget BYTES]',
   archive:'--profile FILE --capture FILE --journal FILE --run ID',
   list:'--journal FILE [--meet ID]',
   show:'--journal FILE --run ID [--lane ID]',

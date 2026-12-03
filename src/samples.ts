@@ -145,8 +145,27 @@ function orderedUnique(packets: Packet[]): { packets: Packet[]; duplicates: stri
   return { packets: ordered, duplicates: [...duplicates].sort() };
 }
 
-export function assemble(capture: Capture, profile: Profile): Assembled {
+export interface PreparedCapture {
+  packets: Packet[];
+  duplicates: string[];
+  captureHash: string;
+}
+
+/**
+ * Packet de-duplication, ordering and the capture content hash are independent
+ * of the calibration profile, so they can be shared by every profile in a sweep.
+ */
+export function prepareCapture(capture: Capture): PreparedCapture {
   const unique = orderedUnique(capture.packets);
+  return {
+    packets: unique.packets,
+    duplicates: unique.duplicates,
+    captureHash: hash({ meet: capture.meet, packets: unique.packets }),
+  };
+}
+
+export function assemble(capture: Capture, profile: Profile, prepared = prepareCapture(capture)): Assembled {
+  const unique = prepared;
   const working = new Map<string, MutableLane>();
   for (const lane of capture.meet.lanes) {
     working.set(lane.id, newLane(capture.meet.frames, profile.channels));
@@ -171,7 +190,7 @@ export function assemble(capture: Capture, profile: Profile): Assembled {
   return {
     lanes,
     frames: capture.meet.frames,
-    captureHash: hash({ meet: capture.meet, packets: unique.packets }),
+    captureHash: unique.captureHash,
     duplicatePackets: unique.duplicates,
   };
 }
